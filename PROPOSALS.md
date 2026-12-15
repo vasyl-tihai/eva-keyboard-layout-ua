@@ -153,7 +153,7 @@ aimed at people who type mostly English.
 ## Minor proposals
 
 1. **Document Ґ and the apostrophe.** They are invisible in the Evelina diagrams: Ґ lives
-   on a tap-hold of Г, the apostrophe on a combo. The apostrophe occurs more often in
+   on the Г + Л combo, the apostrophe on the И + В combo. The apostrophe occurs more often in
    Ukrainian text than Ґ does, so it deserves its own line in the README.
 2. **Reconcile Eva.vil with the diagram.** In the file's Vial matrix Ї/Ю/Ф are wired
    into the fourth row, the config has 46 active positions, and PrtScr/Tab/Delete sit

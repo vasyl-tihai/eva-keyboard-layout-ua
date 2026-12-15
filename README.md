@@ -92,7 +92,8 @@ the [evolution history](#-evelina-evolution-history) below.
 
 Letters you do not see on the diagram:
 
-- **Ґ** — tap-hold on the **Г** key;
+- **Ґ** — a combo of **Г + Л** (it sends the ISO key `KC_NONUS_BSLASH`, which is Ґ in the
+  Ukrainian layouts of Windows and Linux);
 - **apostrophe** — a combo (simultaneous press) of **И + В**;
 - digits and symbols live on a separate layer (Layer 2).
 
@@ -111,9 +112,9 @@ Layers in the file: **0** — Evelina (Ukrainian), **1** — English Canary, **2
 symbols, **7** — service layer (layer switching). Combos on layer 0 produce the
 apostrophe, brackets, dashes and more.
 
-> Combos in `Eva-3.9.vil` are bound to letters, so they keep working after the swaps,
-> but two gestures (з+б and к+п) physically ended up on different keys — remap them in
-> Vial to more comfortable pairs if you like.
+> Combos are bound to keycodes, not to physical positions. In `Eva-3.9.vil` the two
+> gestures hit by the swaps were moved back to the same physical keys as in 3.8:
+> `)` = П + Ц, `!` = Д + Б.
 
 > ⚠️ `Eva.vil` is my personal config for a board with extra keys (46 active positions:
 > PrtScr, Tab, Copy/Paste etc.; Ї/Ю/Ф are wired into the fourth row of the Vial matrix).
