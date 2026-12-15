@@ -2,6 +2,8 @@
 """
 Аркуші для друку (A4, альбомна): шари Eva-4.0.vil, комбо, версії Евеліни, варіант
 для звичайної клавіатури. Результат: print/evelina-4.0-print.pdf і print/*.png.
+Плата — Corne v4 на 46 клавіш (3x6 + 2 внутрішні + 3 великі пальці на половину),
+у натуральну величину: крок 19,05 мм, тому друкувати в масштабі 100 %.
 Потрібен Pillow і шрифти Segoe UI (Windows).
 """
 import json
@@ -10,7 +12,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 2339, 1654            # A4 альбомна, 200 dpi
-K, G = 150, 14               # клавіша й проміжок
 INK, DIM, LINE, HOME, CHG, EXTRA = "#111111", "#666666", "#333333", "#dbe9ff", "#ffe2b8", "#f0f0f0"
 
 UA = dict(zip("KC_Q KC_W KC_E KC_R KC_T KC_Y KC_U KC_I KC_O KC_P KC_LBRACKET KC_RBRACKET KC_A KC_S KC_D KC_F KC_G KC_H KC_J KC_K KC_L KC_SCOLON KC_QUOTE KC_Z KC_X KC_C KC_V KC_B KC_N KC_M KC_COMMA KC_DOT KC_SLASH".split(),
@@ -49,18 +50,6 @@ def label(code, mode):
     return code.replace("KC_", "")
 
 
-def key(d, x, y, text, fill="white", sub=None, w=K):
-    d.rounded_rectangle([x, y, x + w, y + K], radius=18, fill=fill, outline=LINE, width=3)
-    if text:
-        size = 62 if len(text) <= 2 else 36 if len(text) <= 5 else 28
-        f = font(size, True)
-        tw = d.textlength(text, font=f)
-        d.text((x + (w - tw) / 2, y + (K - size) / 2 - 10), text, font=f, fill=INK)
-    if sub:
-        f = font(22)
-        d.text((x + 10, y + K - 34), sub, font=f, fill=DIM)
-
-
 def page(title, subtitle):
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
@@ -70,49 +59,83 @@ def page(title, subtitle):
     return img, d
 
 
-def split_board(d, layer, mode, top=330, changed=(), rowgap=0):
-    """Малює шар із .vil: 3 ряди 6+6 (права зовнішня колонка — з 4-го ряду матриці),
-    великі пальці й додаткові клавіші окремо."""
-    step = K + G
-    vstep = step + rowgap
-    left_x, right_x = 90, 90 + 6 * step + 180
+U = 150                      # крок клавіш: 19,05 мм при 200 dpi
+CAP = 138                    # ковпачок
+STAG = [0.375, 0.375, 0.125, 0.0, 0.125, 0.25, 0.75]   # зсув колонок униз, у кроках; 7-ма — внутрішня пара
+THUMBS = [(3.5, 3.27, 0), (4.62, 3.42, 15), (5.76, 3.66, 30)]   # центр x, y і нахил для лівої половини
+RIGHT_X = W - 2 * 75 - 14 * U                                   # проміжок між половинами
+
+
+def board_keys():
+    """[(рядок, стовпець матриці, центр x, центр y, кут, вид)] для всіх 46 клавіш."""
+    out = []
+    mirror = lambda x: 14 * U + RIGHT_X - x
     for r in range(3):
         for c in range(6):
-            t = label(layer[r][c], mode)
-            fill = CHG if t in changed else HOME if r == 1 else "white"
-            key(d, left_x + c * step, top + r * vstep, t, fill)
-        right = layer[r][7:12] + [layer[3][9 + r]]
-        for c, code in enumerate(right):
-            t = label(code, mode)
-            fill = CHG if t in changed else HOME if r == 1 else "white"
-            key(d, right_x + c * step, top + r * vstep, t, fill)
-    ty = top + 3 * vstep + 40
-    for i, code in enumerate(layer[3][3:6]):
-        key(d, left_x + (3 + i) * step, ty, label(code, mode), EXTRA)
-    for i, code in enumerate(layer[3][6:9]):
-        key(d, right_x + i * step, ty, label(code, mode), EXTRA)
-    d.text((left_x, ty + K + 50), "Додаткові клавіші плати:", font=font(28), fill=DIM)
-    extras = [layer[0][6], layer[1][6], layer[3][0], layer[3][1]]
-    notes = ["центр 1", "центр 2", "дод. 1", "дод. 2"]
-    for i, (code, note) in enumerate(zip(extras, notes)):
-        key(d, left_x + 420 + i * (K + 40), ty + K + 20, label(code, mode), EXTRA, sub=note)
-    return left_x, right_x, step
+            x, y = (c + 0.5) * U, (r + 0.5 + STAG[c]) * U
+            kind = "home" if r == 1 else "main"
+            out.append((r, c, x, y, 0, kind))
+            m = (3, 9 + r) if c == 0 else (r, 12 - c)     # права зовнішня колонка — у 4-му ряді матриці
+            out.append((m[0], m[1], mirror(x), y, 0, kind))
+    for r in range(2):                                    # внутрішні пари: ліворуч (3,0),(3,1), праворуч (0,6),(1,6)
+        x, y = 6.5 * U, (r + 0.5 + STAG[6]) * U
+        out.append((3, r, x, y, 0, "extra"))
+        out.append((r, 6, mirror(x), y, 0, "extra"))
+    for i, (tx, ty, ang) in enumerate(THUMBS):
+        x, y = (tx + 0.5) * U, (ty + 0.5) * U
+        out.append((3, 3 + i, x, y, ang, "extra"))
+        out.append((3, 8 - i, mirror(x), y, -ang, "extra"))
+    return out
 
 
-def grid_rows(d, x, y, left, right, scale=0.62, changed=(), title=None):
-    k, g = int(K * scale), int(G * scale)
+def cap(text, fill, size=CAP, big=62):
+    """Ковпачок із написом — окремою плиткою, щоб її можна було повернути."""
+    s = 2
+    im = Image.new("RGBA", (size * s, size * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([2, 2, size * s - 3, size * s - 3], radius=18 * s, fill=fill, outline=LINE, width=3 * s)
+    if text:
+        fs = big if len(text) <= 2 else 36 if len(text) <= 5 else 27
+        d.text((size * s / 2, size * s / 2), text, font=font(fs * s, True), fill=INK, anchor="mm")
+    return im
+
+
+def put(img, tile, cx, cy, ang=0):
+    if ang:
+        tile = tile.rotate(-ang, expand=True, resample=Image.BICUBIC)
+    tile = tile.resize((tile.width // 2, tile.height // 2), Image.LANCZOS)
+    img.paste(tile, (round(cx - tile.width / 2), round(cy - tile.height / 2)), tile)
+
+
+def split_board(img, layer, mode, top=360):
+    """Шар із .vil на справжній формі плати. Повертає центри клавіш за написом."""
+    keys = board_keys()
+    ImageDraw.Draw(img).text((90, H - 70), "Натуральна величина: друкувати в масштабі 100 % («Фактичний розмір»), A4 альбомна.", font=font(24), fill=DIM)
+    for *_, x, y, ang, kind in keys:                      # силует корпусу
+        base = Image.new("RGBA", ((CAP + 44) * 2,) * 2, (0, 0, 0, 0))
+        ImageDraw.Draw(base).rounded_rectangle([0, 0, base.width - 1, base.height - 1], radius=40, fill="#e4e4e4")
+        put(img, base, 75 + x, top + y, ang)
+    pos = {}
+    for mr, mc, x, y, ang, kind in keys:
+        t = label(layer[mr][mc], mode)
+        put(img, cap(t, {"home": HOME, "extra": EXTRA}.get(kind, "white")), 75 + x, top + y, ang)
+        if t and kind != "extra":
+            pos[t] = (75 + x, top + y)
+    return pos
+
+
+def grid_rows(img, d, x, y, left, right, u=92, changed=(), title=None):
     if title:
         d.text((x, y - 58), title, font=font(36, True), fill=INK)
+    size = int(u * 0.92)
     for r in range(3):
-        for side, row, x0 in ((0, left[r], x), (1, right[r], x + 6 * (k + g) + 70)):
-            for c, ch in enumerate(row.split()):
+        for row, side in ((left[r].split(), 0), (right[r].split(), 1)):
+            for c, ch in enumerate(row):
                 if ch == "-":
                     continue
                 fill = CHG if ch in changed else HOME if r == 1 else "white"
-                X, Y = x0 + c * (k + g), y + r * (k + g)
-                d.rounded_rectangle([X, Y, X + k, Y + k], radius=12, fill=fill, outline=LINE, width=2)
-                f = font(44, True)
-                d.text((X + (k - d.textlength(ch, font=f)) / 2, Y + 14), ch, font=f, fill=INK)
+                st = STAG[c] if side == 0 else STAG[5 - c]
+                put(img, cap(ch, fill, size, 44), x + (c + 0.5 + side * 6.7) * u, y + (r + 0.5 + st) * u)
 
 
 def main():
@@ -121,59 +144,53 @@ def main():
     pages = []
 
     img, d = page("Евеліна 4.0 — шар 0: українська", "Основний шар. Синім — домашній ряд. ОС має стояти на українській розкладці.")
-    lx, rx, step = split_board(d, L[0], "ua")
+    split_board(img, L[0], "ua")
     pages.append(("1-layer0-ua", img))
 
-    img, d = page("Евеліна 4.0 — комбо (шар 0)", "Дві клавіші разом. Червона дужка з'єднує пару, на ній — результат. У+І тримати: шар цифр під лівою рукою.")
-    RG = 90
-    lx, rx, step = split_board(d, L[0], "ua", rowgap=RG)
-    pos = {}
-    for r in range(3):
-        y = 330 + r * (step + RG)
-        for c in range(6):
-            pos[label(L[0][r][c], "ua")] = (lx + c * step, y, c)
-        for c, code in enumerate(L[0][r][7:12] + [L[0][3][9 + r]]):
-            pos[label(code, "ua")] = (rx + c * step, y, c)
+    img, d = page("Евеліна 4.0 — комбо (шар 0)", "Дві клавіші разом. Червона мітка стоїть між клавішами пари, на ній — результат. У+І тримати: шар цифр.")
+    pos = split_board(img, L[0], "ua")
     out_names = {"KC_GRAVE": "'", "KC_MINUS": "-", "KC_NONUS_BSLASH": "Ґ", "LSFT(KC_BSLASH)": "/", "MO(2)": "цифри"}
     RED = "#c0392b"
     for cb in vil["combo"]:
         if cb[0] == "KC_NO":
             continue
-        a, b = sorted((pos[label(cb[0], "ua")], pos[label(cb[1], "ua")]))
+        (x1, y1), (x2, y2) = sorted((pos[label(cb[0], "ua")], pos[label(cb[1], "ua")]))
         res = out_names.get(cb[4]) or label(cb[4], "ua")
-        far = abs(a[2] - b[2]) > 1                 # пара через клавішу — дужка нижче
-        y = a[1] + K + (58 if far else 22)
-        x1, x2 = a[0] + K / 2, b[0] + K / 2
-        d.line([x1, y, x2, y], fill=RED, width=6)
-        for x in (x1, x2):
-            d.line([x, a[1] + K + 4, x, y], fill=RED, width=6)
-        f = font(34, True)
-        tw = d.textlength(res, font=f)
-        mx = (x1 + x2) / 2
-        d.rounded_rectangle([mx - tw / 2 - 12, y - 24, mx + tw / 2 + 12, y + 24], radius=10, fill=RED)
-        d.text((mx - tw / 2, y - 27), res, font=f, fill="white")
+        f = font(38 if len(res) < 3 else 28, True)
+        tw = max(d.textlength(res, font=f), 22)
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        if x2 - x1 > 1.5 * U:                      # пара через клавішу: дужка над верхнім або під нижнім рядом
+            sgn = -1 if y1 < 360 + 1.2 * U else 1
+            edge = CAP / 2 - 4
+            yy = (min(y1, y2) - CAP / 2 - 50) if sgn < 0 else (max(y1, y2) + CAP / 2 + 16)
+            d.line([x1, y1 + sgn * edge, x1, yy, x2, yy, x2, y2 + sgn * edge], fill=RED, width=6, joint="curve")
+            mx, my = (mx, yy) if sgn < 0 else (x1 + 44, yy + 14)
+        elif len(res) > 2:                         # довгий напис — по верхньому краю пари
+            my -= CAP / 2 - 12
+        d.rounded_rectangle([mx - tw / 2 - 11, my - 25, mx + tw / 2 + 11, my + 25], radius=12, fill=RED)
+        d.text((mx, my), res, font=f, fill="white", anchor="mm")
     pages.append(("2-combos", img))
 
     img, d = page("Евеліна 4.0 — шар 1: англійська (Canary)", "Вмикається макросом ENG зі службового шару (Ctrl+1 + шар 1).")
-    split_board(d, L[1], "en")
+    split_board(img, L[1], "en")
     pages.append(("3-layer1-en", img))
 
     img, d = page("Евеліна 4.0 — шар 2: цифри й символи", "Тримати У+І (комбо) або «→ шар 2» зі службового. Порожні клавіші — як на шарі 0. З Shift: ! \" № ; % : ? * ( )")
-    split_board(d, L[2], "ua")
+    split_board(img, L[2], "ua")
     pages.append(("4-layer2-digits", img))
 
     img, d = page("Евеліна 4.0 — шар 7: службовий", "Вхід — клавіша «→ шар 7» під лівим великим пальцем. УКР / ENG перемикають мову й шар.")
-    split_board(d, L[7], "ua")
+    split_board(img, L[7], "ua")
     pages.append(("5-layer7-service", img))
 
     img, d = page("Евеліна 4.0 — шар 3", "Додатковий шар із твого файла (вхід зі службового шару).")
-    split_board(d, L[3], "en")
+    split_board(img, L[3], "en")
     pages.append(("6-layer3", img))
 
     img, d = page("Версії Евеліни", "Помаранчевим — клавіші, змінені відносно попередньої версії. Синім — домашній ряд.")
-    grid_rows(d, 90, 320, ["- Я Й П К Д", "Є И В Т С Р", "- Ж Ц З Б М"], ["Г Л У І Щ Ї", "Х Н О А Е Ю", "Ш Ч , . Ь Ф"], title="3.8")
-    grid_rows(d, 90, 760, ["- Я Й П Ц З", "Є И В Т С Р", "- Ж К Д Б Ч"], ["Г Л У І Щ Ї", "Х Н О А Е Ю", "Ш М , . Ь Ф"], changed="МЧКЦДЗ", title="3.9  (М↔Ч, К↔Ц, Д↔З)")
-    grid_rows(d, 90, 1200, ["- Я К П Г З", "Є И В Т С М", "- Ж Й Д Б Ч"], ["Ц Л У І Щ Ї", "Х Н О А Е Ю", "Ш Р , . Ь Ф"], changed="РМЦГЙК", title="4.0  (Р↔М, Ц↔Г, Й↔К) — рекомендована")
+    grid_rows(img, d, 90, 320, ["- Я Й П К Д", "Є И В Т С Р", "- Ж Ц З Б М"], ["Г Л У І Щ Ї", "Х Н О А Е Ю", "Ш Ч , . Ь Ф"], title="3.8")
+    grid_rows(img, d, 90, 745, ["- Я Й П Ц З", "Є И В Т С Р", "- Ж К Д Б Ч"], ["Г Л У І Щ Ї", "Х Н О А Е Ю", "Ш М , . Ь Ф"], changed="МЧКЦДЗ", title="3.9  (М↔Ч, К↔Ц, Д↔З)")
+    grid_rows(img, d, 90, 1170, ["- Я К П Г З", "Є И В Т С М", "- Ж Й Д Б Ч"], ["Ц Л У І Щ Ї", "Х Н О А Е Ю", "Ш Р , . Ь Ф"], changed="РМЦГЙК", title="4.0  (Р↔М, Ц↔Г, Й↔К) — рекомендована")
     f = font(30)
     for i, line in enumerate(["Пари одним пальцем:", "3.8 — 2,91 %", "3.9 — 1,96 %", "4.0 — 1,84 %", "", "Бічні розтяжки:", "3.8 — 4,59 %", "3.9 — 4,62 %", "4.0 — 1,24 %", "", "«Ножиці»:", "3.8 — 0,76 %", "3.9 — 1,41 %", "4.0 — 0,93 %"]):
         d.text((1560, 330 + i * 46), line, font=font(30, i in (0, 5, 10)), fill=INK)
