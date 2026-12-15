@@ -7,8 +7,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 1280, 640
 BG, KEY, HOME, TEXT, DIM, ACCENT = "#14161a", "#262a31", "#1d3f66", "#f2f2f2", "#9aa3af", "#ffd54a"
-LEFT = ["  Я Й П Ц З", "Є И В Т С Р", "  Ж К Д Б Ч"]
-RIGHT = ["Г Л У І Щ Ї", "Х Н О А Е Ю", "Ш М , . Ь Ф"]
+LEFT = ["  Я К П Г З", "Є И В Т С М", "  Ж Й Д Б Ч"]
+RIGHT = ["Ц Л У І Щ Ї", "Х Н О А Е Ю", "Ш Р , . Ь Ф"]
 
 
 def font(size, bold=False):
@@ -40,10 +40,10 @@ draw_half(LEFT, 64)
 draw_half(RIGHT, 64 + 6 * (size + gap) + 44)
 
 x = 1115
-d.text((x, 270), "1.96%", font=font(62, True), fill=ACCENT, anchor="ma")
+d.text((x, 270), "1.84%", font=font(62, True), fill=ACCENT, anchor="ma")
 d.text((x, 345), "same-finger bigrams", font=font(22), fill=TEXT, anchor="ma")
 d.text((x, 376), "ЙЦУКЕН: 18.3%", font=font(22), fill=DIM, anchor="ma")
-d.text((x, 430), "58%", font=font(54, True), fill=ACCENT, anchor="ma")
+d.text((x, 430), "57%", font=font(54, True), fill=ACCENT, anchor="ma")
 d.text((x, 496), "on the home row", font=font(22), fill=TEXT, anchor="ma")
 
 d.text((64, 570), "Vial  ·  QMK  ·  ZMK  ·  Windows  ·  Linux  ·  macOS", font=font(28, True), fill=TEXT)

@@ -183,10 +183,11 @@ What this says about Evelina 3.9:
 4. **Pinkies carry 20 %.** No small set of swaps fixes this: every relocation of И or Е the
    search found costs more in SFB than it wins.
 
-## 🧪 Candidate "Evelina 4.0" — three swaps: Р↔М, Ц↔Г, Й↔К
+## 🥇 "Evelina 4.0" — three swaps: Р↔М, Ц↔Г, Й↔К (accepted)
 
-> ⚠️ **A candidate for testing.** The numbers are measured, but nobody has typed on it yet.
-> Evelina 3.9 stays the recommended version until the candidate is tried in practice.
+> ✅ **Accepted on 15 December 2026.** Evelina 4.0 is the recommended version; firmware and OS
+> layouts are built for it. The numbers are measured on the corpus — long-term typing
+> experience is still to come, so reports are very welcome.
 
 Found by [tools/search_swaps.py](tools/search_swaps.py): an exhaustive search over sets of
 1–4 letter swaps starting from 3.9, ranked by `SFB + 0.25·SFS + 0.5·LSB + 0.5·scissors +
@@ -198,7 +199,7 @@ effort`. Commas, periods and blank keys stay where they are.
 [   ] [ Ж ] [ Й ] [ Д ] [ Б ] [ Ч ]        [ Ш ] [ Р ] [ , ] [ . ] [ Ь ] [ Ф ]
 ```
 
-| Metric | Evelina 3.9 | 4.0 candidate |
+| Metric | Evelina 3.9 | Evelina 4.0 |
 |---|---|---|
 | SFB | 1.96 % | **1.84 %** |
 | SFS | 12.86 % | **10.88 %** |

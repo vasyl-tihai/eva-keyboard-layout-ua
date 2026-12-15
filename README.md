@@ -19,7 +19,7 @@ and an analyzer that computes the metrics on any corpus.
 
 | You have | Take this | Status |
 |---|---|---|
-| A keyboard running Vial | [`Eva-3.9.vil`](Eva-3.9.vil) | the author's daily driver |
+| A keyboard running Vial | [`Eva-4.0.vil`](Eva-4.0.vil) | the author's daily driver |
 | A Corne on QMK | [`firmware/qmk`](firmware/qmk/crkbd/keymaps/evelina) | builds in CI (AVR and RP2040) |
 | A wireless Corne on ZMK | [`firmware/zmk`](firmware/zmk) | builds in CI (nice!nano v2) |
 | A regular keyboard, Linux | [`os/linux/evelina`](os/linux/evelina) | compiled by `xkbcli` in CI |
@@ -72,13 +72,14 @@ breaks them between words).
 
 | Layout | SFB % ↓ | Hand alternation % ↑ | Home row % ↑ | Pinkies % ↓ |
 |---|---|---|---|---|
-| ЙЦУКЕН | 18.30 | 54.2 | 43.9 | 9.4 |
-| Evelina 3.8 | 2.92 | 57.1 | 58.3 | 19.9 |
-| **Evelina 3.9** | **1.96** | 55.4 | **58.3** | 19.9 |
-| Lina | 0.97 | 74.9 | 53.8 | 24.5 |
-| Canary Phonetic UA | 5.15 | 56.7 | 47.1 | 14.8 |
+| ЙЦУКЕН | 18.29 | 54.2 | 43.9 | 9.4 |
+| Evelina 3.8 | 2.91 | 57.1 | 58.3 | 20.0 |
+| Evelina 3.9 | 1.96 | 55.3 | **58.3** | 20.0 |
+| **Evelina 4.0** | **1.84** | 57.2 | 57.1 | 20.0 |
+| Lina | 0.97 | 74.9 | 53.7 | 24.4 |
+| Canary Phonetic UA | 5.16 | 56.6 | 47.0 | 14.9 |
 
-**Evelina 3.9 has 9× fewer SFBs than ЙЦУКЕН** while keeping 58 % of typing on the home row.
+**Evelina 4.0 has 10× fewer SFBs than ЙЦУКЕН** while keeping 57 % of typing on the home row.
 The price is heavier pinkies (И and Е live on them). Lina wins on SFB and alternation
 but loads the pinkies even more — see the [improvement proposals](PROPOSALS.md).
 
@@ -88,39 +89,48 @@ Evelina was designed by a human for humans: Ukrainian letter-frequency analysis,
 alternation (consonants mostly on the left, the core vowels О-А-Е-У-І under the right
 hand) and comfortable rolls.
 
-### 🏆 Best pick: Evelina 3.9
+### 🏆 Best pick: Evelina 4.0
 
-The latest version — the result of a quantitative audit of Evelina 3.8 (method and numbers
-in [PROPOSALS.md](PROPOSALS.md)). Three swaps outside the home row — **М↔Ч, К↔Ц, Д↔З** —
-untangled the most frequent same-finger conflicts («кр», «ск», «чн», «др»):
-SFB dropped from 2.92 % to **1.96 %** (−33 %) while the home row (58.3 %), the pinkies
-and the Н-О-А-Е vowel block stayed exactly the same. Relearning is minimal: all six
-relocated letters sit on the top/bottom rows. Layout file: [Eva-3.9.vil](Eva-3.9.vil)
+The current version (December 2026). The extended audit in [PROPOSALS.md](PROPOSALS.md)
+showed that same-finger bigrams were no longer Evelina's main problem — lateral stretches of
+the index finger and scissors were. Three swaps — **Р↔М, Ц↔Г, Й↔К** — fix exactly that:
+
+| Metric | Evelina 3.9 | Evelina 4.0 |
+|---|---|---|
+| Same-finger bigrams (SFB) | 1.96 % | **1.84 %** |
+| Same finger one letter apart (SFS) | 12.86 % | **10.88 %** |
+| Lateral stretches (LSB) | 4.62 % | **1.24 %** |
+| Scissors | 1.41 % | **0.93 %** |
+| Home row | **58.3 %** | 57.1 % |
+
+Layout file: [Eva-4.0.vil](Eva-4.0.vil)
 
 <p align="center">
-  <img src="images/eva-3.9.svg" alt="Evelina 3.9 layout — orange outline marks the keys changed relative to 3.8" width="700">
+  <img src="images/eva-4.0.svg" alt="Evelina 4.0 layout — orange outline marks the keys changed relative to 3.9" width="700">
 </p>
 
 ```text
-[   ] [ Я ] [ Й ] [ П ] [ Ц ] [ З ]        [ Г ] [ Л ] [ У ] [ І ] [ Щ ] [ Ї ]
-[ Є ] [ И ] [ В ] [ Т ] [ С ] [ Р ]        [ Х ] [ Н ] [ О ] [ А ] [ Е ] [ Ю ]
-[   ] [ Ж ] [ К ] [ Д ] [ Б ] [ Ч ]        [ Ш ] [ М ] [ , ] [ . ] [ Ь ] [ Ф ]
+[   ] [ Я ] [ К ] [ П ] [ Г ] [ З ]        [ Ц ] [ Л ] [ У ] [ І ] [ Щ ] [ Ї ]
+[ Є ] [ И ] [ В ] [ Т ] [ С ] [ М ]        [ Х ] [ Н ] [ О ] [ А ] [ Е ] [ Ю ]
+[   ] [ Ж ] [ Й ] [ Д ] [ Б ] [ Ч ]        [ Ш ] [ Р ] [ , ] [ . ] [ Ь ] [ Ф ]
 ```
 
-Used to 3.8? It is not going anywhere: the file is [Eva.vil](Eva.vil), the diagram is in
-the [evolution history](#-evelina-evolution-history) below.
+> 4.0 is fresh: its numbers are measured on the corpus, but the long typing mileage belongs
+> to 3.9. If you prefer the proven one, [Eva-3.9.vil](Eva-3.9.vil) and [Eva.vil](Eva.vil) (3.8)
+> stay in the repository, and the 3.9 firmware is in the
+> [v3.9 release](https://github.com/vasyl-tihai/eva-keyboard-layout-ua/releases/tag/v3.9).
 
 Everything that is not on the diagram is a **combo** — two keys pressed together:
 
 | Keys | Output | Keys | Output |
 |---|---|---|---|
-| Я + Й | `(` | Л + У | `:` |
-| П + Ц | `)` | Н + О | `-` |
+| Я + К | `(` | Л + У | `:` |
+| П + Г | `)` | Н + О | `-` |
 | И + В | `'` (apostrophe) | А + Е | `"` |
 | Т + С | `?` | І + Щ | `;` |
-| Д + Б | `!` | Г + Л | **Ґ** |
-| Й + П | `/` | К + Б | `%` |
-| Й + Ц | `№` | **hold** У + І | digits layer |
+| Д + Б | `!` | Г + З | **Ґ** |
+| К + П | `/` | Й + Б | `%` |
+| К + Г | `№` | **hold** У + І | digits layer |
 
 - **Digits:** hold У + І with the right hand and the left hand gets `5 4 3 2 1` on the top
   row and `0 9 8 7 6` on the home row (plus `=`, `-` and, with Shift, the whole symbol row).
@@ -130,8 +140,8 @@ Everything that is not on the diagram is a **combo** — two keys pressed togeth
 ## 🔧 Installing Eva.vil in Vial
 
 1. Flash your keyboard with a [Vial](https://get.vial.today/)-compatible firmware.
-2. Open the Vial app → **File → Load saved layout** → pick `Eva-3.9.vil`
-   (or `Eva.vil` if you prefer the classic 3.8).
+2. Open the Vial app → **File → Load saved layout** → pick `Eva-4.0.vil`
+   (or `Eva-3.9.vil` / `Eva.vil` for the earlier versions).
 3. Enable the **Ukrainian layout in your OS** — layer 0 sends host scancodes, so the OS
    must interpret them as ЙЦУКЕН (the file does the rest).
 4. Language switching uses macros: **M0** = `Ctrl+0` + switch to layer 0 (Ukrainian),
@@ -142,9 +152,9 @@ Layers in the file: **0** — Evelina (Ukrainian), **1** — English Canary, **2
 symbols, **7** — service layer (layer switching). Combos on layer 0 produce the
 apostrophe, brackets, dashes and more.
 
-> Combos are bound to keycodes, not to physical positions. In `Eva-3.9.vil` the two
-> gestures hit by the swaps were moved back to the same physical keys as in 3.8:
-> `)` = П + Ц, `!` = Д + Б.
+> Combos are bound to keycodes, not to physical positions. After every round of swaps they
+> are moved back to the same physical keys, so the gestures do not change between versions —
+> only the letters printed in the table above do.
 
 > ⚠️ `Eva.vil` is my personal config for a board with extra keys (46 active positions:
 > PrtScr, Tab, Copy/Paste etc.; Ї/Ю/Ф are wired into the fourth row of the Vial matrix).
@@ -199,7 +209,7 @@ assignment is the same as in ordinary touch typing.
 - **Windows** — open `os/windows/evelina.klc` in
   [Microsoft Keyboard Layout Creator 1.4](https://www.microsoft.com/en-us/download/details.aspx?id=102134),
   choose **Project → Build DLL and Setup Package**, run the generated `setup.exe` and add
-  "Ukrainian (Evelina 3.9)" in the language settings.
+  "Ukrainian (Evelina 4.0)" in the language settings.
 - **macOS** — copy `os/macos/Evelina.keylayout` to `~/Library/Keyboard Layouts/`, log out
   and in, then add it in **System Settings → Keyboard → Input Sources → Others**.
   This file has not been tested on a real Mac yet — please report how it works.
@@ -258,6 +268,11 @@ The layout did not get here in one day:
 - **Evelina 3.9 — the quantitative audit** (see above). Analysis on a 6.2 M-letter corpus
   showed that all the most frequent SFBs (кр, ск, чн, др) can be untangled with three
   swaps outside the home row: М↔Ч, К↔Ц, Д↔З. SFB −33 % with zero losses elsewhere.
+
+- **Evelina 4.0 — beyond SFB.** With skipgrams, lateral stretches and scissors added to the
+  analyzer, 3.9 turned out to pay for its low SFB with index-finger stretches (Р on the inner
+  column) and a scissor on the word «як». Three swaps — Р↔М, Ц↔Г, Й↔К — cut lateral stretches
+  from 4.62 % to 1.24 % and scissors from 1.41 % to 0.93 %; Р left the home row (58.3 % → 57.1 %).
 
 ## 🤖 The Lina branch — mathematical optimization
 
@@ -361,13 +376,12 @@ with the home row untouched), Evelina 3.9+ (minimal SFB) and Lina 2.0 (regenerat
 the honest model).
 
 The December 2026 extended audit adds the metrics SFB alone hides — skipgrams, lateral
-stretches, scissors, redirects, per-finger load — and a measured **Evelina 4.0 candidate**
-(three more swaps: lateral stretches 4.62 % → 1.24 %). It is a candidate for testing, not a
-release: [PROPOSALS.md](PROPOSALS.md#-candidate-evelina-40--three-swaps-рм-цг-йк).
+stretches, scissors, redirects, per-finger load — and the measured swaps that became
+**Evelina 4.0** (lateral stretches 4.62 % → 1.24 %).
 
 ## 🤝 Contributing
 
-Ergonomics is a never-ending process. Test Evelina 3.9, experiment with Lina, run the
+Ergonomics is a never-ending process. Test Evelina 4.0, experiment with Lina, run the
 metrics on your own texts — and share the results via an Issue or a Pull Request.
 Let's make Ukrainian typing fast and comfortable! 🇺🇦⌨️
 
