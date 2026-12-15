@@ -216,6 +216,11 @@ Why it works:
 - **Ц ↔ Г**: Г moves to the left hand — «го»/«ог» turn into hand alternation.
 - **Й ↔ К**: К goes back to the top row, «як» is no longer a scissor.
 
+**Try it:** [Eva-4.0.vil](Eva-4.0.vil) is `Eva-3.9.vil` with these three swaps applied. The
+combos stay on the same physical keys, so three of them are now named differently:
+`(` = Я + К, `)` = П + Г, `/` = К + П, `%` = Й + Б, `№` = К + Г; **Ґ** moved with its letter
+and is now Г + З.
+
 The price: Р leaves the home row (−1.2 pp), and two new same-finger pairs appear —
 «рн» 0.15 % (Р sits under Н) and «зм» 0.09 %. Six letters move.
 
