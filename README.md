@@ -15,6 +15,8 @@ This repository brings those practices to the Ukrainian alphabet: ready-to-use l
 their evolution history, a Python optimizer that generates a layout for your own texts,
 and an analyzer that computes the metrics on any corpus.
 
+📖 **[The story behind the layouts: what I measured and what surprised me](docs/story.en.md)**
+
 ## 🚀 Pick your format
 
 | You have | Take this | Status |
