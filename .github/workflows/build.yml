@@ -57,9 +57,31 @@ jobs:
           path: out/
 
   zmk:
-    name: ZMK (Corne)
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3
-    with:
-      build_matrix_path: firmware/zmk/build.yaml
-      config_path: firmware/zmk/config
-      archive_name: evelina-zmk
+    name: ZMK (${{ matrix.shield }})
+    runs-on: ubuntu-latest
+    container: zmkfirmware/zmk-build-arm:3.5
+    strategy:
+      fail-fast: false
+      matrix:
+        shield: [corne_left, corne_right]
+    steps:
+      - uses: actions/checkout@v4
+      - name: West workspace (ZMK v0.3)
+        run: |
+          mkdir -p /tmp/zmk-ws
+          cp -R firmware/zmk/config /tmp/zmk-ws/config
+          cd /tmp/zmk-ws
+          west init -l config
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+      - name: Build
+        run: |
+          cd /tmp/zmk-ws
+          west build -s zmk/app -d build -b nice_nano_v2 -- \
+            -DZMK_CONFIG=/tmp/zmk-ws/config -DSHIELD=${{ matrix.shield }}
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp build/zephyr/zmk.uf2 "$GITHUB_WORKSPACE/out/evelina_${{ matrix.shield }}-nice_nano_v2.uf2"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evelina-zmk-${{ matrix.shield }}
+          path: out/

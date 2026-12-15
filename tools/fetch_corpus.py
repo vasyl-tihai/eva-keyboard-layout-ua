@@ -75,25 +75,36 @@ def fetch_subs(path, limit):
 
 
 def fetch_wiki(path, limit):
+    """Вступи випадкових статей, по 20 за запит; на 429 чекаємо, а не довбемо."""
     total = 0
     params = {"action": "query", "format": "json", "generator": "random",
-              "grnnamespace": "0", "grnlimit": "1", "prop": "extracts",
-              "explaintext": "1", "exlimit": "1"}
+              "grnnamespace": "0", "grnlimit": "20", "prop": "extracts",
+              "explaintext": "1", "exintro": "1", "exlimit": "20"}
     url = WIKI_API + "?" + urllib.parse.urlencode(params)
+    pause, failures = 2.0, 0
     with open(path, "w", encoding="utf-8") as out:
         while total < limit:
             try:
                 with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
                     pages = json.load(r).get("query", {}).get("pages", {})
-            except Exception as e:  # мережа: пауза й далі
-                print("  wiki:", e, file=sys.stderr)
-                time.sleep(3)
+                failures = 0
+            except Exception as e:
+                failures += 1
+                if failures > 6:
+                    print(f"  wiki: зупинено після {failures} помилок поспіль ({e})", file=sys.stderr)
+                    break
+                wait = 30 * failures
+                retry = getattr(e, "headers", None) and e.headers.get("Retry-After")
+                if retry and retry.isdigit():
+                    wait = max(wait, int(retry))
+                print(f"  wiki: {e}; пауза {wait} с", file=sys.stderr)
+                time.sleep(wait)
                 continue
             for page in pages.values():
                 text = page.get("extract", "")
                 out.write(text + "\n")
                 total += count_letters(text)
-            time.sleep(0.2)
+            time.sleep(pause)
     return total
 
 

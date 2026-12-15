@@ -2,6 +2,10 @@
 
 🇺🇦 [Українська версія](README.uk.md)
 
+[![build](https://github.com/vasyl-tihai/eva-keyboard-layout-ua/actions/workflows/build.yml/badge.svg)](https://github.com/vasyl-tihai/eva-keyboard-layout-ua/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/vasyl-tihai/eva-keyboard-layout-ua)](https://github.com/vasyl-tihai/eva-keyboard-layout-ua/releases)
+[![license](https://img.shields.io/github/license/vasyl-tihai/eva-keyboard-layout-ua)](LICENSE)
+
 Ergonomic layouts for typing Ukrainian on split keyboards
 (Corne/crkbd, Kyria, Lily58, Sofle and other column-staggered or ortholinear boards).
 
@@ -11,12 +15,28 @@ This repository brings those practices to the Ukrainian alphabet: ready-to-use l
 their evolution history, a Python optimizer that generates a layout for your own texts,
 and an analyzer that computes the metrics on any corpus.
 
+## 🚀 Pick your format
+
+| You have | Take this | Status |
+|---|---|---|
+| A keyboard running Vial | [`Eva-3.9.vil`](Eva-3.9.vil) | the author's daily driver |
+| A Corne on QMK | [`firmware/qmk`](firmware/qmk/crkbd/keymaps/evelina) | builds in CI (AVR and RP2040) |
+| A wireless Corne on ZMK | [`firmware/zmk`](firmware/zmk) | builds in CI (nice!nano v2) |
+| A regular keyboard, Linux | [`os/linux/evelina`](os/linux/evelina) | compiled by `xkbcli` in CI |
+| A regular keyboard, Windows | [`os/windows/evelina.klc`](os/windows/evelina.klc) | compiles with MSKLC; no prebuilt installer yet |
+| A regular keyboard, macOS | [`os/macos/Evelina.keylayout`](os/macos/Evelina.keylayout) | generated, **not yet tested on a real Mac** |
+
+Prebuilt firmware files are attached to the [releases](https://github.com/vasyl-tihai/eva-keyboard-layout-ua/releases).
+You do not need a split keyboard to try the layout — see
+[Other formats](#-other-formats-qmk-zmk-windows-linux-macos).
+
 ## Contents
 
 - [Why ЙЦУКЕН fails on 40 % keyboards](#-why-йцукен-fails-on-40--keyboards)
 - [Metrics: numbers instead of promises](#-metrics-numbers-instead-of-promises)
 - [Evelina — manual optimization](#-the-evelina-branch--manual-optimization-recommended)
 - [Installation (Vial)](#-installing-evavil-in-vial)
+- [Other formats: QMK, ZMK, Windows, Linux, macOS](#-other-formats-qmk-zmk-windows-linux-macos)
 - [Evelina evolution history](#-evelina-evolution-history)
 - [Lina — mathematical optimization](#-the-lina-branch--mathematical-optimization)
 - [Canary Phonetic UA](#-canary-phonetic-ua-a-bridge-between-languages)
@@ -90,12 +110,22 @@ relocated letters sit on the top/bottom rows. Layout file: [Eva-3.9.vil](Eva-3.9
 Used to 3.8? It is not going anywhere: the file is [Eva.vil](Eva.vil), the diagram is in
 the [evolution history](#-evelina-evolution-history) below.
 
-Letters you do not see on the diagram:
+Everything that is not on the diagram is a **combo** — two keys pressed together:
 
-- **Ґ** — a combo of **Г + Л** (it sends the ISO key `KC_NONUS_BSLASH`, which is Ґ in the
-  Ukrainian layouts of Windows and Linux);
-- **apostrophe** — a combo (simultaneous press) of **И + В**;
-- digits and symbols live on a separate layer (Layer 2).
+| Keys | Output | Keys | Output |
+|---|---|---|---|
+| Я + Й | `(` | Л + У | `:` |
+| П + Ц | `)` | Н + О | `-` |
+| И + В | `'` (apostrophe) | А + Е | `"` |
+| Т + С | `?` | І + Щ | `;` |
+| Д + Б | `!` | Г + Л | **Ґ** |
+| Й + П | `/` | К + Б | `%` |
+| Й + Ц | `№` | **hold** У + І | digits layer |
+
+- **Digits:** hold У + І with the right hand and the left hand gets `5 4 3 2 1` on the top
+  row and `0 9 8 7 6` on the home row (plus `=`, `-` and, with Shift, the whole symbol row).
+- **Ґ** is sent as the ISO key `KC_NONUS_BSLASH`, which is Ґ in the Ukrainian layouts of
+  Windows and Linux.
 
 ## 🔧 Installing Eva.vil in Vial
 
@@ -120,6 +150,62 @@ apostrophe, brackets, dashes and more.
 > PrtScr, Tab, Copy/Paste etc.; Ї/Ю/Ф are wired into the fourth row of the Vial matrix).
 > On a standard Corne 42 the layout works, but you will have to place the service keys
 > yourself. The diagram above shows the core 3×6+3×6 zone.
+
+## 💾 Other formats: QMK, ZMK, Windows, Linux, macOS
+
+### Corne on QMK
+
+[`firmware/qmk/crkbd/keymaps/evelina`](firmware/qmk/crkbd/keymaps/evelina) is a keymap for the
+standard 42-key Corne. Copy the folder into `qmk_firmware/keyboards/crkbd/keymaps/` and build:
+
+```bash
+qmk compile -kb crkbd/rev1 -km evelina                        # Pro Micro (AVR)
+qmk compile -kb crkbd/rev1 -km evelina -e CONVERT_TO=rp2040_ce # RP2040 controllers
+```
+
+Or take a ready `.hex` / `.uf2` from the [releases](https://github.com/vasyl-tihai/eva-keyboard-layout-ua/releases). What differs from my
+personal Vial file: everything fits into 42 keys — **Esc** is a tap on the top-left key
+(hold = Alt), **Tab** is a tap on the bottom-left key (hold = Ctrl); layers are
+0 Ukrainian, 1 English (Canary), 2 digits, 3 service; the English layer has its own Shift.
+
+### Wireless Corne on ZMK
+
+[`firmware/zmk`](firmware/zmk) is a ready `zmk-config` (pinned to ZMK v0.3): copy `config/` and
+`build.yaml` into your own zmk-config repository, or flash the `.uf2` files from the
+[releases](https://github.com/vasyl-tihai/eva-keyboard-layout-ua/releases) (nice!nano v2, left and right halves). Bluetooth profile keys
+live on the service layer.
+
+### A regular keyboard — no programmable board needed
+
+The same letter arrangement mapped onto a standard ANSI/ISO keyboard, so you can try
+Evelina before buying or flashing anything:
+
+```text
+ '   1   2   3   4   5   6   7   8   9   0   -   =
+     Я   Й   П   Ц   З   Г   Л   У   І   Щ   Ї   Є
+      И   В   Т   С   Р   Х   Н   О   А   Е   Ю   Ф
+       Ж   К   Д   Б   Ч   Ш   М   ,   .   Ь
+```
+
+Є sits on `]`, Ф on `\`, the number row is the usual Ukrainian one. With **AltGr**:
+Г → Ґ, `,` → «, `.` → », `-` → — (em dash). Shift + `,` / `.` give `;` and `:`.
+The metrics above were measured for matrix boards; on a row-staggered keyboard the finger
+assignment is the same as in ordinary touch typing.
+
+- **Linux** — `sudo cp os/linux/evelina /usr/share/X11/xkb/symbols/` and then
+  `setxkbmap -layout us,evelina -option grp:alt_shift_toggle`. On Wayland compositors that
+  read `~/.config/xkb` (sway, Hyprland) copy the file to `~/.config/xkb/symbols/` and set
+  `xkb_layout "us,evelina"`.
+- **Windows** — open `os/windows/evelina.klc` in
+  [Microsoft Keyboard Layout Creator 1.4](https://www.microsoft.com/en-us/download/details.aspx?id=102134),
+  choose **Project → Build DLL and Setup Package**, run the generated `setup.exe` and add
+  "Ukrainian (Evelina 3.9)" in the language settings.
+- **macOS** — copy `os/macos/Evelina.keylayout` to `~/Library/Keyboard Layouts/`, log out
+  and in, then add it in **System Settings → Keyboard → Input Sources → Others**.
+  This file has not been tested on a real Mac yet — please report how it works.
+
+All three files are generated from one table by
+[tools/gen_os_layouts.py](tools/gen_os_layouts.py); edit the table, not the files.
 
 ## 📜 Evelina evolution history
 
