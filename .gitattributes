@@ -1,0 +1,5 @@
+*.klc binary
+os/linux/evelina text eol=lf
+*.keylayout text eol=lf
+firmware/** text eol=lf
+*.yml text eol=lf

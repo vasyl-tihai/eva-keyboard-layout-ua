@@ -1,0 +1,65 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/**"
+      - "os/**"
+      - "tools/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  layouts:
+    name: OS layouts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generated files are up to date
+        run: python3 tools/gen_os_layouts.py --check
+      - name: Compile the XKB layout
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxkbcommon-tools xkb-data
+          mkdir -p ~/.config/xkb/symbols
+          cp os/linux/evelina ~/.config/xkb/symbols/evelina
+          xkbcli compile-keymap --layout evelina > evelina.xkb
+          grep -q "Evelina" evelina.xkb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evelina-os-layouts
+          path: os/
+
+  qmk:
+    name: QMK (Corne)
+    runs-on: ubuntu-latest
+    container: ghcr.io/qmk/qmk_cli
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get qmk_firmware
+        run: |
+          git config --global --add safe.directory '*'
+          git clone --depth 1 --recurse-submodules --shallow-submodules -j8 \
+            https://github.com/qmk/qmk_firmware.git /qmk_firmware
+      - name: Compile
+        run: |
+          cp -r firmware/qmk/crkbd/keymaps/evelina /qmk_firmware/keyboards/crkbd/keymaps/evelina
+          cd /qmk_firmware
+          qmk compile -kb crkbd/rev1 -km evelina
+          qmk compile -kb crkbd/rev1 -km evelina -e CONVERT_TO=rp2040_ce
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp crkbd_rev1_evelina* "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evelina-qmk
+          path: out/
+
+  zmk:
+    name: ZMK (Corne)
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3
+    with:
+      build_matrix_path: firmware/zmk/build.yaml
+      config_path: firmware/zmk/config
+      archive_name: evelina-zmk
