@@ -360,6 +360,11 @@ The quantitative audit of the layouts with concrete, measured variants lives in
 with the home row untouched), Evelina 3.9+ (minimal SFB) and Lina 2.0 (regenerated with
 the honest model).
 
+The December 2026 extended audit adds the metrics SFB alone hides — skipgrams, lateral
+stretches, scissors, redirects, per-finger load — and a measured **Evelina 4.0 candidate**
+(three more swaps: lateral stretches 4.62 % → 1.24 %). It is a candidate for testing, not a
+release: [PROPOSALS.md](PROPOSALS.md#-candidate-evelina-40--three-swaps-рм-цг-йк).
+
 ## 🤝 Contributing
 
 Ergonomics is a never-ending process. Test Evelina 3.9, experiment with Lina, run the
