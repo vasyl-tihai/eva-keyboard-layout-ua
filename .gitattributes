@@ -3,3 +3,6 @@ os/linux/evelina text eol=lf
 *.keylayout text eol=lf
 firmware/** text eol=lf
 *.yml text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.pdf binary
