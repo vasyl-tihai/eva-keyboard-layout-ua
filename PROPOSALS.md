@@ -150,12 +150,91 @@ on V) — it cannot be fixed without breaking the phonetics. Proposal: keep it a
 but position it honestly: Canary Phonetic UA trades ~2 pp of SFB for zero relearning,
 aimed at people who type mostly English.
 
+## 🔬 Extended audit (December 2026): what SFB alone does not show
+
+`analyzer.py` now also counts **SFS** (same finger with one letter in between), **LSB**
+(lateral stretch: index finger on the inner column plus the middle finger of the same hand),
+**scissors** (neighbouring fingers, top row against bottom row), **redirects** (one-hand
+trigrams that change direction), the inner-column share and the load of every finger.
+The corpus was downloaded again with [tools/fetch_corpus.py](tools/fetch_corpus.py)
+(6.16 M letters), so some numbers differ from the older tables by ±0.01.
+
+| Layout | SFS % | LSB % | Scissors % | Redirects % | Inner column % |
+|---|---|---|---|---|---|
+| ЙЦУКЕН | 14.73 | 4.04 | 1.97 | 6.14 | 31.6 |
+| Evelina 3.8 | 13.28 | 4.59 | 0.76 | 14.73 | 14.7 |
+| **Evelina 3.9** | 12.86 | **4.62** | **1.41** | 16.17 | 11.6 |
+| Evelina 3.9+ | 11.75 | 1.99 | 1.76 | 13.63 | 9.6 |
+| Lina 10M | 12.67 | 1.22 | 0.74 | 5.71 | 5.3 |
+| Lina 2.0 | 12.97 | 0.56 | 0.75 | 13.82 | 8.6 |
+| Canary Phonetic UA | 10.24 | 4.93 | 2.95 | 11.53 | 13.6 |
+
+Finger load of Evelina 3.9, %: left pinky 10.3, ring 9.9, middle 12.0, index 14.9 —
+right index 17.1, middle 13.0, ring 13.2, pinky 9.7.
+
+What this says about Evelina 3.9:
+
+1. **Lateral stretches are its weakest spot** — 4.62 %, the top pairs being «пр» 0.92 %,
+   «го» 0.90 %, «ог» 0.80 %, «тр» 0.46 %. Р sits on the inner-column home key next to П and Т;
+   Г sits on the right inner column next to О.
+2. **The 3.9 swaps doubled the scissors** (0.76 % → 1.41 %). The culprit is «як» (0.42 %):
+   Я is on the top-row pinky and К landed on the bottom-row ring finger. «му»/«ум» add 0.55 %.
+3. **Redirects are 16 %** — the price of keeping every vowel under one hand.
+4. **Pinkies carry 20 %.** No small set of swaps fixes this: every relocation of И or Е the
+   search found costs more in SFB than it wins.
+
+## 🧪 Candidate "Evelina 4.0" — three swaps: Р↔М, Ц↔Г, Й↔К
+
+> ⚠️ **A candidate for testing.** The numbers are measured, but nobody has typed on it yet.
+> Evelina 3.9 stays the recommended version until the candidate is tried in practice.
+
+Found by [tools/search_swaps.py](tools/search_swaps.py): an exhaustive search over sets of
+1–4 letter swaps starting from 3.9, ranked by `SFB + 0.25·SFS + 0.5·LSB + 0.5·scissors +
+effort`. Commas, periods and blank keys stay where they are.
+
+```
+[   ] [ Я ] [ К ] [ П ] [ Г ] [ З ]        [ Ц ] [ Л ] [ У ] [ І ] [ Щ ] [ Ї ]
+[ Є ] [ И ] [ В ] [ Т ] [ С ] [ М ]        [ Х ] [ Н ] [ О ] [ А ] [ Е ] [ Ю ]
+[   ] [ Ж ] [ Й ] [ Д ] [ Б ] [ Ч ]        [ Ш ] [ Р ] [ , ] [ . ] [ Ь ] [ Ф ]
+```
+
+| Metric | Evelina 3.9 | 4.0 candidate |
+|---|---|---|
+| SFB | 1.96 % | **1.84 %** |
+| SFS | 12.86 % | **10.88 %** |
+| LSB | 4.62 % | **1.24 %** (−73 %) |
+| Scissors | 1.41 % | **0.93 %** |
+| Redirects | 16.17 % | **13.53 %** |
+| Hand alternation | 55.3 % | 57.2 % |
+| Inner column | 11.6 % | 9.7 % |
+| Home row | **58.3 %** | 57.1 % |
+| Pinkies | 20.0 % | 20.0 % |
+
+Why it works:
+
+- **Р ↔ М**: Р leaves the inner column, so «пр», «тр», «рт» stop being lateral stretches.
+- **Ц ↔ Г**: Г moves to the left hand — «го»/«ог» turn into hand alternation.
+- **Й ↔ К**: К goes back to the top row, «як» is no longer a scissor.
+
+The price: Р leaves the home row (−1.2 pp), and two new same-finger pairs appear —
+«рн» 0.15 % (Р sits under Н) and «зм» 0.09 %. Six letters move.
+
+Genre robustness (3.9 → candidate): SFB 1.86 → 1.86 % on written text, 2.07 → 1.82 % on
+conversational, 1.84 → 1.80 % on Wikipedia; LSB falls from 4.3–4.9 % to 1.0–1.4 % in all three.
+
+Smaller steps: **Р ↔ М** alone gives LSB 4.62 → 3.01 % and SFS 12.86 → 11.13 %, but SFB
+grows to 2.14 %; the pair **Р ↔ М + Ц ↔ Г** already reaches LSB 1.24 % with SFB 1.84 %.
+
+For scale: a free optimization of the same geometry (30 letters moved) reaches SFB 0.83 %,
+LSB 0.62 %, scissors 0.18 % with a 53 % home row — but that is a different layout, Lina's
+territory rather than an Evelina update.
+
 ## Minor proposals
 
-1. **Document Ґ and the apostrophe.** They are invisible in the Evelina diagrams: Ґ lives
+1. ✅ *Done.* **Document Ґ and the apostrophe.** They are invisible in the Evelina diagrams: Ґ lives
    on the Г + Л combo, the apostrophe on the И + В combo. The apostrophe occurs more often in
    Ukrainian text than Ґ does, so it deserves its own line in the README.
-2. **Reconcile Eva.vil with the diagram.** In the file's Vial matrix Ї/Ю/Ф are wired
+2. ✅ *Done: a clean Corne 42 keymap lives in `firmware/`.* **Reconcile Eva.vil with the diagram.** In the file's Vial matrix Ї/Ю/Ф are wired
    into the fourth row, the config has 46 active positions, and PrtScr/Tab/Delete sit
    on layer 0 — the README must state honestly which board the file targets, or a
    "clean" variant for the standard Corne 42 should be built.
@@ -166,6 +245,12 @@ aimed at people who type mostly English.
 ```bash
 # metrics of all layouts on your own corpus
 python analyzer.py my_corpus.txt
+
+# download the corpus used here (Brown-UK + OpenSubtitles + Wikipedia)
+python tools/fetch_corpus.py --out corpus_texts
+
+# search for small improvements of Evelina (the 4.0 candidate)
+python tools/search_swaps.py corpus_texts/brown.txt corpus_texts/subs.txt corpus_texts/wiki.txt
 
 # generate your own Lina (honest model, minutes instead of days)
 python main.py --corpus corpus_texts --iterations 500000 --restarts 4 --seed 42
