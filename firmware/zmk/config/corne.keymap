@@ -1,5 +1,5 @@
 /*
- * Evelina 3.9 — ergonomic Ukrainian layout for Corne (ZMK), 3x6 + 3 thumbs.
+ * Evelina 4.0 — ergonomic Ukrainian layout for Corne (ZMK), 3x6 + 3 thumbs.
  * https://github.com/vasyl-tihai/eva-keyboard-layout-ua
  *
  * Layer UA sends ЙЦУКЕН host keycodes: keep the OS on the Ukrainian layout.
@@ -44,35 +44,35 @@
     combos {
         compatible = "zmk,combos";
 
-        combo_lparen  { timeout-ms = <50>; key-positions = <1 2>;   bindings = <&kp LS(N9)>;      layers = <UA>; }; /* я+й ( */
-        combo_rparen  { timeout-ms = <50>; key-positions = <3 4>;   bindings = <&kp LS(N0)>;      layers = <UA>; }; /* п+ц ) */
+        combo_lparen  { timeout-ms = <50>; key-positions = <1 2>;   bindings = <&kp LS(N9)>;      layers = <UA>; }; /* я+к ( */
+        combo_rparen  { timeout-ms = <50>; key-positions = <3 4>;   bindings = <&kp LS(N0)>;      layers = <UA>; }; /* п+г ) */
         combo_apos    { timeout-ms = <50>; key-positions = <13 14>; bindings = <&kp GRAVE>;       layers = <UA>; }; /* и+в ' */
         combo_quest   { timeout-ms = <50>; key-positions = <15 16>; bindings = <&kp LS(N7)>;      layers = <UA>; }; /* т+с ? */
         combo_excl    { timeout-ms = <50>; key-positions = <27 28>; bindings = <&kp LS(N1)>;      layers = <UA>; }; /* д+б ! */
-        combo_ghe     { timeout-ms = <50>; key-positions = <6 7>;   bindings = <&kp NON_US_BSLH>; layers = <UA>; }; /* г+л ґ */
+        combo_ghe     { timeout-ms = <50>; key-positions = <4 5>;   bindings = <&kp NON_US_BSLH>; layers = <UA>; }; /* г+з ґ */
         combo_colon   { timeout-ms = <50>; key-positions = <7 8>;   bindings = <&kp LS(N6)>;      layers = <UA>; }; /* л+у : */
         combo_dash    { timeout-ms = <50>; key-positions = <19 20>; bindings = <&kp MINUS>;       layers = <UA>; }; /* н+о - */
         combo_dquote  { timeout-ms = <50>; key-positions = <21 22>; bindings = <&kp LS(N2)>;      layers = <UA>; }; /* а+е " */
         combo_semi    { timeout-ms = <50>; key-positions = <9 10>;  bindings = <&kp LS(N4)>;      layers = <UA>; }; /* і+щ ; */
-        combo_slash   { timeout-ms = <50>; key-positions = <2 3>;   bindings = <&kp LS(BSLH)>;    layers = <UA>; }; /* й+п / */
-        combo_percent { timeout-ms = <50>; key-positions = <26 28>; bindings = <&kp LS(N5)>;      layers = <UA>; }; /* к+б % */
-        combo_numero  { timeout-ms = <50>; key-positions = <2 4>;   bindings = <&kp LS(N3)>;      layers = <UA>; }; /* й+ц № */
+        combo_slash   { timeout-ms = <50>; key-positions = <2 3>;   bindings = <&kp LS(BSLH)>;    layers = <UA>; }; /* к+п / */
+        combo_percent { timeout-ms = <50>; key-positions = <26 28>; bindings = <&kp LS(N5)>;      layers = <UA>; }; /* й+б % */
+        combo_numero  { timeout-ms = <50>; key-positions = <2 4>;   bindings = <&kp LS(N3)>;      layers = <UA>; }; /* к+г № */
         combo_num     { timeout-ms = <50>; key-positions = <8 9>;   bindings = <&mo NUM>;         layers = <UA>; }; /* у+і hold = digits */
     };
 
     keymap {
         compatible = "zmk,keymap";
 
-        /* Evelina 3.9 (Ukrainian):
-         *  Esc Я Й П Ц З     Г Л У І Щ Ї
-         *   Є  И В Т С Р     Х Н О А Е Ю
-         *  Tab Ж К Д Б Ч     Ш М , . Ь Ф
+        /* Evelina 4.0 (Ukrainian):
+         *  Esc Я К П Г З     Ц Л У І Щ Ї
+         *   Є  И В Т С М     Х Н О А Е Ю
+         *  Tab Ж Й Д Б Ч     Ш Р , . Ь Ф
          */
         ua_layer {
             bindings = <
-&mt LALT ESC   &kp Z     &kp Q  &kp G  &kp W      &kp P      &kp U     &kp K  &kp E         &kp S     &kp O  &kp RBKT
-&kp SQT        &kp B     &kp D  &kp N  &kp C      &kp H      &kp LBKT  &kp Y  &kp J         &kp F     &kp T  &kp DOT
-&mt LCTRL TAB  &kp SEMI  &kp R  &kp L  &kp COMMA  &kp X      &kp I     &kp V  &kp LS(FSLH)  &kp FSLH  &kp M  &kp A
+&mt LALT ESC   &kp Z     &kp R  &kp G  &kp U      &kp P      &kp W     &kp K  &kp E         &kp S     &kp O  &kp RBKT
+&kp SQT        &kp B     &kp D  &kp N  &kp C      &kp V      &kp LBKT  &kp Y  &kp J         &kp F     &kp T  &kp DOT
+&mt LCTRL TAB  &kp SEMI  &kp Q  &kp L  &kp COMMA  &kp X      &kp I     &kp H  &kp LS(FSLH)  &kp FSLH  &kp M  &kp A
                              &to SYS  &kp SPACE  &kp LSHFT   &kp RET   &kp BSPC  &kp DEL
             >;
         };

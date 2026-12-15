@@ -1,4 +1,4 @@
-// Evelina 3.9 — ergonomic Ukrainian layout for Corne (crkbd), 3x6 + 3 thumbs.
+// Evelina 4.0 — ergonomic Ukrainian layout for Corne (crkbd), 3x6 + 3 thumbs.
 // https://github.com/vasyl-tihai/eva-keyboard-layout-ua
 //
 // Layer _UA sends ЙЦУКЕН host keycodes: keep the OS on the Ukrainian layout.
@@ -54,11 +54,11 @@ enum custom_keycodes {
 #define CTL_TAB LCTL_T(KC_TAB)
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    // Evelina 3.9 (Ukrainian)
+    // Evelina 4.0 (Ukrainian)
     [_UA] = LAYOUT_split_3x6_3(
-        ALT_ESC, U_YA,    U_J,     U_P,     U_TS,    U_Z,          U_G,     U_L,     U_U,     U_I,     U_SHCH,  U_YI,
-        U_YE,    U_Y,     U_V,     U_T,     U_S,     U_R,          U_KH,    U_N,     U_O,     U_A,     U_E,     U_YU,
-        CTL_TAB, U_ZH,    U_K,     U_D,     U_B,     U_CH,         U_SH,    U_M,     U_COMM,  U_DOT,   U_SOFT,  U_F,
+        ALT_ESC, U_YA,    U_K,     U_P,     U_G,     U_Z,          U_TS,    U_L,     U_U,     U_I,     U_SHCH,  U_YI,
+        U_YE,    U_Y,     U_V,     U_T,     U_S,     U_M,          U_KH,    U_N,     U_O,     U_A,     U_E,     U_YU,
+        CTL_TAB, U_ZH,    U_J,     U_D,     U_B,     U_CH,         U_SH,    U_R,     U_COMM,  U_DOT,   U_SOFT,  U_F,
                                    TO(_SYS), KC_SPC, KC_LSFT,      KC_ENT,  KC_BSPC, KC_DEL
     ),
     // Canary (English)
@@ -93,19 +93,19 @@ enum combos {
     CB_SLSH, CB_PERC, CB_NUMERO, CB_NUM,
 };
 
-const uint16_t PROGMEM cb_lprn[]   = {U_YA, U_J, COMBO_END};   // я+й  (
-const uint16_t PROGMEM cb_rprn[]   = {U_P, U_TS, COMBO_END};   // п+ц  )
+const uint16_t PROGMEM cb_lprn[]   = {U_YA, U_K, COMBO_END};   // я+к  (
+const uint16_t PROGMEM cb_rprn[]   = {U_P, U_G, COMBO_END};    // п+г  )
 const uint16_t PROGMEM cb_apos[]   = {U_Y, U_V, COMBO_END};    // и+в  '
 const uint16_t PROGMEM cb_ques[]   = {U_T, U_S, COMBO_END};    // т+с  ?
 const uint16_t PROGMEM cb_exlm[]   = {U_D, U_B, COMBO_END};    // д+б  !
-const uint16_t PROGMEM cb_ghe[]    = {U_G, U_L, COMBO_END};    // г+л  ґ
+const uint16_t PROGMEM cb_ghe[]    = {U_G, U_Z, COMBO_END};    // г+з  ґ
 const uint16_t PROGMEM cb_coln[]   = {U_L, U_U, COMBO_END};    // л+у  :
 const uint16_t PROGMEM cb_dash[]   = {U_N, U_O, COMBO_END};    // н+о  -
 const uint16_t PROGMEM cb_dquo[]   = {U_A, U_E, COMBO_END};    // а+е  "
 const uint16_t PROGMEM cb_scln[]   = {U_I, U_SHCH, COMBO_END}; // і+щ  ;
-const uint16_t PROGMEM cb_slsh[]   = {U_J, U_P, COMBO_END};    // й+п  /
-const uint16_t PROGMEM cb_perc[]   = {U_K, U_B, COMBO_END};    // к+б  %
-const uint16_t PROGMEM cb_numero[] = {U_J, U_TS, COMBO_END};   // й+ц  №
+const uint16_t PROGMEM cb_slsh[]   = {U_K, U_P, COMBO_END};    // к+п  /
+const uint16_t PROGMEM cb_perc[]   = {U_J, U_B, COMBO_END};    // й+б  %
+const uint16_t PROGMEM cb_numero[] = {U_K, U_G, COMBO_END};    // к+г  №
 const uint16_t PROGMEM cb_num[]    = {U_U, U_I, COMBO_END};    // у+і  hold = digits layer
 
 combo_t key_combos[] = {
